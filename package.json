@@ -1,0 +1,15 @@
+{
+  "name": "login-site",
+  "version": "1.0.0",
+  "description": "简洁的账号密码登录网站",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "public": "node tunnel.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "express-session": "^1.18.0",
+    "ssh2": "^1.17.0"
+  }
+}

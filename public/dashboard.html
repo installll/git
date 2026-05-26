@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>仪表盘 · NEXUS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-particles" id="particles"></div>
+  <div style="display:flex;align-items:center;justify-content:center;height:100vh;">
+    <div class="dash-box">
+      <h1>ACCESS GRANTED</h1>
+      <p>欢迎回来，<span class="user-badge" id="username"></span></p>
+      <button id="logoutBtn">退 出 系 统</button>
+      <div class="info">NEXUS · SECURE CHANNEL</div>
+    </div>
+  </div>
+  <script>
+    fetch('/api/check')
+      .then(r => r.json())
+      .then(data => {
+        if (!data.loggedIn) { location.href = '/'; return; }
+        document.getElementById('username').textContent = data.user;
+      });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await fetch('/api/logout', { method: 'POST' });
+      location.href = '/';
+    });
+  </script>
+  <script>
+    (function(){
+      var box = document.getElementById('particles');
+      for (var i = 0; i < 20; i++) {
+        var p = document.createElement('div');
+        p.className = 'particle';
+        var s = Math.random() * 2 + 1;
+        p.style.width = s + 'px';
+        p.style.height = s + 'px';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDuration = Math.random() * 12 + 8 + 's';
+        p.style.animationDelay = Math.random() * 12 + 's';
+        box.appendChild(p);
+      }
+    })();
+  </script>
+</body>
+</html>

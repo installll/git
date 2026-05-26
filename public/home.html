@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXUS · 主页</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-particles" id="particles"></div>
+
+  <!-- 顶部导航栏 -->
+  <nav class="navbar">
+    <div class="nav-brand">NEXUS</div>
+    <div class="nav-menu">
+      <span class="nav-item active" data-tab="home">主 页</span>
+      <span class="nav-item" data-tab="classmates">通 讯</span>
+      <span class="nav-item" data-tab="profile">我 的</span>
+    </div>
+  </nav>
+
+  <!-- 内容区 -->
+  <div class="page-content">
+
+    <!-- ====== 主页 ====== -->
+    <section class="tab-panel active" id="panel-home">
+      <!-- 个人信息卡片 -->
+      <div class="cyber-card user-card">
+        <div class="user-avatar" id="avatarLetter"></div>
+        <div class="user-info">
+          <div class="user-name" id="displayName"></div>
+          <div class="user-role">SYSTEM OPERATOR</div>
+        </div>
+        <div class="user-stat">
+          <div class="stat-num" id="memoCount">0</div>
+          <div class="stat-label">备忘录</div>
+        </div>
+      </div>
+
+      <!-- 备忘录模块 -->
+      <div class="cyber-card memo-module">
+        <h2 class="card-title">
+          <span class="title-icon">◈</span>
+          个人备忘录
+        </h2>
+        <div class="memo-input-area">
+          <textarea id="memoInput" class="memo-textarea" placeholder="记录一些内容...&#10;支持直接粘贴图片 (Ctrl+V)" maxlength="2000"></textarea>
+          <div class="memo-input-foot">
+            <div class="foot-left">
+              <input type="file" id="imageFile" accept="image/*" style="display:none">
+              <button id="uploadImageBtn" class="btn-icon" title="上传图片">📷 图片</button>
+              <span class="char-count"><span id="charCount">0</span> / 2000</span>
+            </div>
+            <button id="saveMemoBtn" class="btn-save">保 存</button>
+          </div>
+          <div class="upload-progress" id="uploadProgress" style="display:none">
+            <span class="progress-bar"></span> 图片上传中...
+          </div>
+        </div>
+        <div class="memo-list" id="memoList"></div>
+        <div class="memo-empty" id="memoEmpty">暂无记录，在上方输入内容</div>
+      </div>
+    </section>
+
+    <!-- ====== 通讯 ====== -->
+    <section class="tab-panel" id="panel-classmates">
+      <div class="cyber-card">
+        <h2 class="card-title">
+          <span class="title-icon">◈</span>
+          通讯录
+        </h2>
+        <div class="contact-grid" id="contactGrid">
+          <div class="contact-card">
+            <div class="contact-avatar">A</div>
+            <div class="contact-name">Admin</div>
+            <div class="contact-role">系统管理员</div>
+            <div class="contact-status online">在线</div>
+          </div>
+          <div class="contact-card">
+            <div class="contact-avatar">U</div>
+            <div class="contact-name">User</div>
+            <div class="contact-role">普通用户</div>
+            <div class="contact-status offline">离线</div>
+          </div>
+        </div>
+        <div class="terminal-hint">
+          <span class="hint-prefix">&gt;</span> 通讯模块待扩展...
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== 我的 ====== -->
+    <section class="tab-panel" id="panel-profile">
+      <div class="cyber-card">
+        <h2 class="card-title">
+          <span class="title-icon">◈</span>
+          账户信息
+        </h2>
+        <div class="profile-grid">
+          <div class="profile-item">
+            <span class="profile-key">用户ID</span>
+            <span class="profile-val" id="profileUser"></span>
+          </div>
+          <div class="profile-item">
+            <span class="profile-key">权限等级</span>
+            <span class="profile-val">LEVEL 2</span>
+          </div>
+          <div class="profile-item">
+            <span class="profile-key">会话状态</span>
+            <span class="profile-val status-ok">ACTIVE</span>
+          </div>
+        </div>
+        <button id="logoutBtn2" class="btn-logout">退 出 登 录</button>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="home.js"></script>
+
+  <!-- 背景粒子 -->
+  <script>
+    (function(){
+      var box = document.getElementById('particles');
+      for (var i = 0; i < 25; i++) {
+        var p = document.createElement('div');
+        p.className = 'particle';
+        var s = Math.random() * 2.2 + 1;
+        p.style.width = s + 'px';
+        p.style.height = s + 'px';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDuration = Math.random() * 14 + 10 + 's';
+        p.style.animationDelay = Math.random() * 14 + 's';
+        box.appendChild(p);
+      }
+    })();
+  </script>
+</body>
+</html>
