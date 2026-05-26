@@ -15,11 +15,17 @@ function initApp(user) {
   document.getElementById('displayName').textContent = user;
   document.getElementById('profileUser').textContent = user;
   document.getElementById('avatarLetter').textContent = user[0].toUpperCase();
+  document.getElementById('aboutAvatar').textContent = user[0].toUpperCase();
+  document.getElementById('aboutName').textContent = user;
 
   loadMemos();
   bindNav();
   bindMemoInput();
   bindImageUpload();
+  bindAlbum();
+  bindGuestbook();
+  loadAlbum();
+  loadGuestbook();
 }
 
 // ===== 导航切换 =====
@@ -288,6 +294,245 @@ function openLightbox(src) {
   document.addEventListener('keydown', function esc(e) {
     if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc); }
   });
+}
+
+// ===== 相册 =====
+function bindAlbum() {
+  var fileInput = document.getElementById('albumImageFile');
+  var uploadBtn = document.getElementById('albumUploadBtn');
+
+  uploadBtn.addEventListener('click', function() {
+    fileInput.click();
+  });
+
+  fileInput.addEventListener('change', function() {
+    if (this.files && this.files[0]) {
+      var formData = new FormData();
+      formData.append('image', this.files[0]);
+
+      uploadBtn.disabled = true;
+      uploadBtn.textContent = '上传中...';
+
+      fetch('/api/upload', { method: 'POST', body: formData })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          uploadBtn.disabled = false;
+          uploadBtn.textContent = '上传照片';
+          if (data.ok) {
+            savePhoto(data.url);
+          }
+        })
+        .catch(function() {
+          uploadBtn.disabled = false;
+          uploadBtn.textContent = '上传照片';
+        });
+      this.value = '';
+    }
+  });
+}
+
+function savePhoto(url) {
+  fetch('/api/photos', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url: url }),
+  })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.ok) {
+        prependPhoto(data.data);
+        var empty = document.getElementById('albumGrid').querySelector('.album-empty');
+        if (empty) empty.remove();
+      }
+    });
+}
+
+function loadAlbum() {
+  fetch('/api/photos')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (!data.ok) return;
+      var grid = document.getElementById('albumGrid');
+      grid.innerHTML = '';
+      if (data.data.length === 0) {
+        grid.innerHTML = '<div class="album-empty">暂无照片，点击上方按钮上传</div>';
+      } else {
+        data.data.forEach(function(p) { appendPhoto(p); });
+      }
+    });
+}
+
+function prependPhoto(photo) {
+  var grid = document.getElementById('albumGrid');
+  var empty = grid.querySelector('.album-empty');
+  if (empty) empty.remove();
+  grid.insertBefore(buildPhotoEl(photo), grid.firstChild);
+}
+
+function appendPhoto(photo) {
+  document.getElementById('albumGrid').appendChild(buildPhotoEl(photo));
+}
+
+function buildPhotoEl(photo) {
+  var div = document.createElement('div');
+  div.className = 'album-photo';
+  div.setAttribute('data-id', photo.id);
+  div.innerHTML =
+    '<img src="' + escapeAttr(photo.url) + '" alt="photo" loading="lazy">' +
+    '<span class="photo-del" data-id="' + photo.id + '">&times;</span>';
+
+  div.querySelector('img').addEventListener('click', function() {
+    openLightbox(photo.url);
+  });
+
+  div.querySelector('.photo-del').addEventListener('click', function(e) {
+    e.stopPropagation();
+    deletePhoto(photo.id, div);
+  });
+
+  return div;
+}
+
+function deletePhoto(id, el) {
+  fetch('/api/photos/' + id, { method: 'DELETE' })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.ok) {
+        el.style.opacity = '0';
+        el.style.transform = 'scale(0.9)';
+        setTimeout(function() {
+          el.remove();
+          var remaining = document.querySelectorAll('.album-photo').length;
+          if (remaining === 0) {
+            var grid = document.getElementById('albumGrid');
+            grid.innerHTML = '<div class="album-empty">暂无照片，点击上方按钮上传</div>';
+          }
+        }, 250);
+      }
+    });
+}
+
+// ===== 留言板 =====
+function bindGuestbook() {
+  var input = document.getElementById('guestbookInput');
+  var count = document.getElementById('gbCharCount');
+
+  input.addEventListener('input', function() {
+    count.textContent = this.value.length;
+  });
+
+  document.getElementById('sendMsgBtn').addEventListener('click', sendMessage);
+
+  input.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 'Enter') sendMessage();
+  });
+}
+
+function sendMessage() {
+  var input = document.getElementById('guestbookInput');
+  var content = input.value.trim();
+  if (!content) return;
+
+  var btn = document.getElementById('sendMsgBtn');
+  btn.disabled = true;
+  btn.textContent = '发送中...';
+
+  fetch('/api/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ content: content }),
+  })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.ok) {
+        input.value = '';
+        document.getElementById('gbCharCount').textContent = '0';
+        prependMessage(data.data);
+        var empty = document.getElementById('guestbookList').querySelector('.guestbook-empty');
+        if (empty) empty.remove();
+      }
+      btn.disabled = false;
+      btn.textContent = '发 送';
+    })
+    .catch(function() {
+      btn.disabled = false;
+      btn.textContent = '发 送';
+    });
+}
+
+function loadGuestbook() {
+  fetch('/api/messages')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (!data.ok) return;
+      var list = document.getElementById('guestbookList');
+      list.innerHTML = '';
+      if (data.data.length === 0) {
+        list.innerHTML = '<div class="guestbook-empty">暂无留言，来做第一个留声的人</div>';
+      } else {
+        data.data.forEach(function(m) { appendMessage(m); });
+      }
+    });
+}
+
+function prependMessage(msg) {
+  var list = document.getElementById('guestbookList');
+  var empty = list.querySelector('.guestbook-empty');
+  if (empty) empty.remove();
+  list.insertBefore(buildMessageEl(msg), list.firstChild);
+}
+
+function appendMessage(msg) {
+  document.getElementById('guestbookList').appendChild(buildMessageEl(msg));
+}
+
+function buildMessageEl(msg) {
+  var div = document.createElement('div');
+  div.className = 'guestbook-msg';
+  div.setAttribute('data-id', msg.id);
+
+  var time = new Date(msg.time);
+  var timeStr = time.getFullYear() + '-' +
+    pad(time.getMonth() + 1) + '-' +
+    pad(time.getDate()) + ' ' +
+    pad(time.getHours()) + ':' +
+    pad(time.getMinutes());
+
+  div.innerHTML =
+    '<div class="msg-header">' +
+      '<span class="msg-author">' + escapeHtml(msg.user) + '</span>' +
+      '<span class="msg-time">' + timeStr + '</span>' +
+    '</div>' +
+    '<div class="msg-body">' + escapeHtml(msg.content) + '</div>' +
+    '<div class="memo-foot" style="margin-top:8px">' +
+      '<span></span>' +
+      '<span class="msg-del" data-id="' + msg.id + '">删除</span>' +
+    '</div>';
+
+  div.querySelector('.msg-del').addEventListener('click', function() {
+    deleteMessage(msg.id, div);
+  });
+
+  return div;
+}
+
+function deleteMessage(id, el) {
+  fetch('/api/messages/' + id, { method: 'DELETE' })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.ok) {
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(20px)';
+        setTimeout(function() {
+          el.remove();
+          var remaining = document.querySelectorAll('.guestbook-msg').length;
+          if (remaining === 0) {
+            var list = document.getElementById('guestbookList');
+            list.innerHTML = '<div class="guestbook-empty">暂无留言，来做第一个留声的人</div>';
+          }
+        }, 250);
+      }
+    });
 }
 
 // ===== 退出登录 =====

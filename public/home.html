@@ -13,9 +13,10 @@
   <nav class="navbar">
     <div class="nav-brand">NEXUS</div>
     <div class="nav-menu">
-      <span class="nav-item active" data-tab="home">主 页</span>
-      <span class="nav-item" data-tab="classmates">通 讯</span>
-      <span class="nav-item" data-tab="profile">我 的</span>
+      <span class="nav-item active" data-tab="home">首 页</span>
+      <span class="nav-item" data-tab="album">相 册</span>
+      <span class="nav-item" data-tab="guestbook">留言板</span>
+      <span class="nav-item" data-tab="about">关于我</span>
     </div>
   </nav>
 
@@ -62,40 +63,55 @@
       </div>
     </section>
 
-    <!-- ====== 通讯 ====== -->
-    <section class="tab-panel" id="panel-classmates">
+    <!-- ====== 相册 ====== -->
+    <section class="tab-panel" id="panel-album">
       <div class="cyber-card">
         <h2 class="card-title">
           <span class="title-icon">◈</span>
-          通讯录
+          相 册
         </h2>
-        <div class="contact-grid" id="contactGrid">
-          <div class="contact-card">
-            <div class="contact-avatar">A</div>
-            <div class="contact-name">Admin</div>
-            <div class="contact-role">系统管理员</div>
-            <div class="contact-status online">在线</div>
-          </div>
-          <div class="contact-card">
-            <div class="contact-avatar">U</div>
-            <div class="contact-name">User</div>
-            <div class="contact-role">普通用户</div>
-            <div class="contact-status offline">离线</div>
-          </div>
+        <div class="album-upload-area">
+          <input type="file" id="albumImageFile" accept="image/*" style="display:none">
+          <button id="albumUploadBtn" class="btn-save">上传照片</button>
+          <span class="album-hint">支持 JPG / PNG / GIF，最大 10MB</span>
         </div>
-        <div class="terminal-hint">
-          <span class="hint-prefix">&gt;</span> 通讯模块待扩展...
+        <div class="album-grid" id="albumGrid">
+          <div class="album-empty">暂无照片，点击上方按钮上传</div>
         </div>
       </div>
     </section>
 
-    <!-- ====== 我的 ====== -->
-    <section class="tab-panel" id="panel-profile">
+    <!-- ====== 留言板 ====== -->
+    <section class="tab-panel" id="panel-guestbook">
       <div class="cyber-card">
         <h2 class="card-title">
           <span class="title-icon">◈</span>
-          账户信息
+          留 言 板
         </h2>
+        <div class="guestbook-input-area">
+          <textarea id="guestbookInput" class="memo-textarea" placeholder="留下你的足迹..." maxlength="500"></textarea>
+          <div class="memo-input-foot">
+            <span class="char-count"><span id="gbCharCount">0</span> / 500</span>
+            <button id="sendMsgBtn" class="btn-save">发 送</button>
+          </div>
+        </div>
+        <div class="guestbook-list" id="guestbookList">
+          <div class="guestbook-empty">暂无留言，来做第一个留声的人</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== 关于我 ====== -->
+    <section class="tab-panel" id="panel-about">
+      <div class="cyber-card">
+        <h2 class="card-title">
+          <span class="title-icon">◈</span>
+          关 于 我
+        </h2>
+        <div class="about-avatar-section">
+          <div class="about-avatar" id="aboutAvatar"></div>
+          <div class="about-name" id="aboutName"></div>
+        </div>
         <div class="profile-grid">
           <div class="profile-item">
             <span class="profile-key">用户ID</span>
@@ -108,6 +124,10 @@
           <div class="profile-item">
             <span class="profile-key">会话状态</span>
             <span class="profile-val status-ok">ACTIVE</span>
+          </div>
+          <div class="profile-item">
+            <span class="profile-key">系统版本</span>
+            <span class="profile-val">NEXUS v1.0</span>
           </div>
         </div>
         <button id="logoutBtn2" class="btn-logout">退 出 登 录</button>

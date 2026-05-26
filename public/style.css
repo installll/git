@@ -920,6 +920,195 @@ button:disabled {
   color: #e0f0ff;
 }
 
+/* ===== 相册 ===== */
+.album-upload-area {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(0, 140, 255, 0.1);
+}
+
+.album-upload-area .btn-save {
+  width: auto;
+  padding: 8px 22px;
+  height: 34px;
+  font-size: 13px;
+  letter-spacing: 3px;
+}
+
+.album-hint {
+  font-size: 11px;
+  color: rgba(100, 160, 220, 0.35);
+  letter-spacing: 1px;
+}
+
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.album-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: rgba(100, 160, 220, 0.3);
+  font-size: 13px;
+  letter-spacing: 2px;
+  padding: 36px 0;
+}
+
+.album-photo {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 1px solid rgba(0, 150, 255, 0.12);
+  transition: all 0.3s ease;
+  background: rgba(0, 24, 48, 0.4);
+}
+
+.album-photo:hover {
+  border-color: rgba(0, 180, 255, 0.4);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0, 120, 240, 0.15);
+}
+
+.album-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.album-photo .photo-del {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.65);
+  color: rgba(255, 130, 140, 0.8);
+  font-size: 14px;
+  line-height: 24px;
+  text-align: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.25s;
+  border: 1px solid rgba(255, 100, 120, 0.25);
+}
+
+.album-photo:hover .photo-del {
+  opacity: 1;
+}
+
+/* ===== 留言板 ===== */
+.guestbook-input-area {
+  margin-bottom: 20px;
+}
+
+.guestbook-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.guestbook-empty {
+  text-align: center;
+  color: rgba(100, 160, 220, 0.3);
+  font-size: 13px;
+  letter-spacing: 2px;
+  padding: 28px 0;
+}
+
+.guestbook-msg {
+  background: rgba(0, 28, 55, 0.4);
+  border: 1px solid rgba(0, 140, 255, 0.08);
+  border-radius: 10px;
+  padding: 16px 18px;
+  transition: all 0.25s ease;
+}
+
+.guestbook-msg:hover {
+  border-color: rgba(0, 150, 255, 0.2);
+  background: rgba(0, 34, 64, 0.48);
+}
+
+.guestbook-msg .msg-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.guestbook-msg .msg-author {
+  font-size: 13px;
+  color: #55bbff;
+  letter-spacing: 2px;
+  font-weight: 500;
+}
+
+.guestbook-msg .msg-time {
+  font-size: 11px;
+  color: rgba(100, 160, 220, 0.38);
+  letter-spacing: 1px;
+}
+
+.guestbook-msg .msg-body {
+  font-size: 14px;
+  color: #b8d8f0;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.guestbook-msg .msg-del {
+  font-size: 11px;
+  color: rgba(255, 110, 130, 0.45);
+  cursor: pointer;
+  letter-spacing: 2px;
+  transition: color 0.2s;
+}
+
+.guestbook-msg .msg-del:hover {
+  color: rgba(255, 90, 110, 0.8);
+}
+
+/* ===== 关于我 ===== */
+.about-avatar-section {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(0, 140, 255, 0.1);
+}
+
+.about-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(0, 120, 240, 0.2);
+  border: 2px solid rgba(0, 160, 255, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 700;
+  color: #60b8f0;
+  flex-shrink: 0;
+}
+
+.about-name {
+  font-size: 20px;
+  font-weight: 600;
+  color: #d8eeff;
+  letter-spacing: 3px;
+}
+
 /* 导航栏响应式 */
 @media (max-width: 600px) {
   .navbar {

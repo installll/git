@@ -13,6 +13,8 @@ const USERS = {
 };
 
 const MEMO_FILE = path.join(__dirname, 'memos.json');
+const PHOTO_FILE = path.join(__dirname, 'photos.json');
+const MESSAGE_FILE = path.join(__dirname, 'messages.json');
 
 function loadMemos() {
   try { return JSON.parse(fs.readFileSync(MEMO_FILE, 'utf8')); }
@@ -22,7 +24,25 @@ function saveMemos(data) {
   fs.writeFileSync(MEMO_FILE, JSON.stringify(data, null, 2));
 }
 
+function loadPhotos() {
+  try { return JSON.parse(fs.readFileSync(PHOTO_FILE, 'utf8')); }
+  catch (e) { return []; }
+}
+function savePhotos(data) {
+  fs.writeFileSync(PHOTO_FILE, JSON.stringify(data, null, 2));
+}
+
+function loadMessages() {
+  try { return JSON.parse(fs.readFileSync(MESSAGE_FILE, 'utf8')); }
+  catch (e) { return []; }
+}
+function saveMessages(data) {
+  fs.writeFileSync(MESSAGE_FILE, JSON.stringify(data, null, 2));
+}
+
 let memos = loadMemos();
+let photos = loadPhotos();
+let messages = loadMessages();
 
 // 确保上传目录存在
 const UPLOAD_DIR = path.join(__dirname, 'public', 'uploads');
@@ -113,6 +133,60 @@ app.delete('/api/memos/:id', requireLogin, (req, res) => {
 app.post('/api/upload', requireLogin, upload.single('image'), function(req, res) {
   if (!req.file) return res.json({ ok: false, msg: '没有文件' });
   res.json({ ok: true, url: '/uploads/' + req.file.filename });
+});
+
+// ===== 相册 API =====
+app.get('/api/photos', requireLogin, function(req, res) {
+  res.json({ ok: true, data: photos });
+});
+
+app.post('/api/photos', requireLogin, function(req, res) {
+  var user = req.session.user;
+  var photo = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    url: req.body.url,
+    user: user,
+    time: new Date().toISOString(),
+  };
+  photos.unshift(photo);
+  savePhotos(photos);
+  res.json({ ok: true, data: photo });
+});
+
+app.delete('/api/photos/:id', requireLogin, function(req, res) {
+  var idx = photos.findIndex(function(p) { return p.id === req.params.id; });
+  if (idx === -1) return res.json({ ok: false, msg: '未找到' });
+  photos.splice(idx, 1);
+  savePhotos(photos);
+  res.json({ ok: true });
+});
+
+// ===== 留言板 API =====
+app.get('/api/messages', requireLogin, function(req, res) {
+  res.json({ ok: true, data: messages });
+});
+
+app.post('/api/messages', requireLogin, function(req, res) {
+  var user = req.session.user;
+  var content = req.body.content;
+  if (!content || !content.trim()) return res.json({ ok: false, msg: '内容不能为空' });
+  var msg = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    user: user,
+    content: content.trim(),
+    time: new Date().toISOString(),
+  };
+  messages.unshift(msg);
+  saveMessages(messages);
+  res.json({ ok: true, data: msg });
+});
+
+app.delete('/api/messages/:id', requireLogin, function(req, res) {
+  var idx = messages.findIndex(function(m) { return m.id === req.params.id; });
+  if (idx === -1) return res.json({ ok: false, msg: '未找到' });
+  messages.splice(idx, 1);
+  saveMessages(messages);
+  res.json({ ok: true });
 });
 
 // ===== 页面路由 =====
